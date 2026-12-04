@@ -31,9 +31,13 @@
         });
         var oe = console.error.bind(console);
         console.error = function () {
-          show('[console.error] ' + Array.prototype.map.call(arguments, function (a) {
+          var msg = Array.prototype.map.call(arguments, function (a) {
             return String((a && (a.stack || a.message)) || a);
-          }).join(' ').slice(0, 600));
+          }).join(' ');
+          // 过滤 MediaPipe / TensorFlow 的 INFO 级日志，避免误报
+          if (!/INFO:|XNNPACK|Created TensorFlow/i.test(msg)) {
+            show('[console.error] ' + msg.slice(0, 600));
+          }
           oe.apply(null, arguments);
         };
       })();
